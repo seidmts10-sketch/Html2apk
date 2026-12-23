@@ -1,5 +1,7 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -13,5 +15,8 @@ jobs:
       - run: gradle :template:assembleDebug
       - run: mkdir -p app/src/main/assets && cp template/build/outputs/apk/debug/template-debug.apk app/src/main/assets/template.apk
       - run: gradle :app:assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: { name: html2apk, path: app/build/outputs/apk/debug/app-debug.apk }
+      - run: |
+          cp app/build/outputs/apk/debug/app-debug.apk html2apk.apk
+          gh release create "v${{ github.run_number }}" html2apk.apk --title "html2apk" --notes "APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
